@@ -15,6 +15,9 @@ distributed as a signed GitHub Release.
 - **Docs lag the release:** docs/HANDOFF.md and the session log stop at v1.5.1 (2026-07-04); nothing
   records the v1.6.0 work except the commits and docs/CHANGELOG.md. Reconcile before relying on them.
 - **2026-10-15:** this file was leaned. Every section moved verbatim (map below).
+- **2026-12-05:** macOS port started on branch `mac-support`: the app builds and runs on
+  Apple Silicon; icons, Magick.NET and "Show in folder" are fixed there. Not yet verified on Windows.
+  Details and what's still open: docs/HANDOFF.md.
 
 Next steps, blockers, and warnings live in docs/HANDOFF.md.
 

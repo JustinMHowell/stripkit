@@ -25,6 +25,15 @@
          macOS/Linux this behaves like a normal GUI Exe. -->
   </PropertyGroup>
 
+  <!-- Magick.NET ships one package per CPU architecture (each with its own assembly name). Pick arm64
+       when the target runtime, or with no runtime given the build machine, is arm64 (Apple Silicon);
+       x64 otherwise, which is what the win-x64 release has always used. -->
+  <PropertyGroup>
+    <MagickArch>x64</MagickArch>
+    <MagickArch Condition="$(RuntimeIdentifier.EndsWith('-arm64'))">arm64</MagickArch>
+    <MagickArch Condition="'$(RuntimeIdentifier)' == '' And '$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture)' == 'Arm64'">arm64</MagickArch>
+  </PropertyGroup>
+
   <ItemGroup>
     <AvaloniaResource Include="Assets/**" />
   </ItemGroup>
@@ -68,10 +77,10 @@
            extra delegate. NOTE: at Q16, IPixelCollection.ToByteArray returns 16-bit (2 bytes/channel),
            so pixels are downshifted to 8-bit via Helpers/MagickPixels — the PSD path relies on this.
          Both are permissive; neither is mirrored into the standalone FilmstripEngine.cs.
-         The x64 native (not -AnyCPU) is used because StripKit ships win-x64 only — it keeps the
-         self-contained publish from bundling every platform's ImageMagick binary. -->
+         A single-architecture native (not -AnyCPU) keeps the self-contained publish from bundling
+         every platform's ImageMagick binary; $(MagickArch) above picks x64 (the win-x64 ship) or arm64. -->
     <PackageReference Include="Svg.Skia" Version="5.0.0" />
-    <PackageReference Include="Magick.NET-Q16-HDRI-x64" Version="14.14.0" />
+    <PackageReference Include="Magick.NET-Q16-HDRI-$(MagickArch)" Version="14.14.0" />
   </ItemGroup>
 
 </Project>

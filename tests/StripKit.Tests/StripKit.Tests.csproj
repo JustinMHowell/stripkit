@@ -9,6 +9,15 @@
     <IsTestProject>true</IsTestProject>
   </PropertyGroup>
 
+  <!-- Magick.NET ships one package per CPU architecture (each with its own assembly name). Pick arm64
+       when the target runtime, or with no runtime given the build machine, is arm64 (Apple Silicon);
+       x64 otherwise, which is what the win-x64 release has always used. -->
+  <PropertyGroup>
+    <MagickArch>x64</MagickArch>
+    <MagickArch Condition="$(RuntimeIdentifier.EndsWith('-arm64'))">arm64</MagickArch>
+    <MagickArch Condition="'$(RuntimeIdentifier)' == '' And '$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture)' == 'Arm64'">arm64</MagickArch>
+  </PropertyGroup>
+
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
     <PackageReference Include="xunit" Version="2.9.2" />
@@ -26,7 +35,7 @@
     <PackageReference Include="Avalonia.Headless.XUnit" Version="11.3.0" />
     <!-- Used to synthesize a layered PSD fixture (write) and read it back through the importer, so
          the PSD path is round-trip-tested without a binary asset in the repo. x64 to match the app. -->
-    <PackageReference Include="Magick.NET-Q16-HDRI-x64" Version="14.14.0" />
+    <PackageReference Include="Magick.NET-Q16-HDRI-$(MagickArch)" Version="14.14.0" />
   </ItemGroup>
 
   <ItemGroup>

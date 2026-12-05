@@ -68,9 +68,17 @@
        system families (JetBrains Mono if installed, else Consolas). -->
   <FontFamily x:Key="DepthSans">Verdana, Segoe UI, Arial, sans-serif</FontFamily>
   <FontFamily x:Key="DepthMono">JetBrains Mono, Consolas, Menlo, monospace</FontFamily>
-  <!-- System glyph icon font (Win11 → Segoe Fluent Icons; Win10 fallback). StripKit ships
-       win-x64, so the system icon font is always present. -->
-  <FontFamily x:Key="DepthIcon">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+  <!-- Icon font. Windows uses the system glyph font (Win11 → Segoe Fluent Icons; Win10 fallback), which
+       can't be redistributed. Everywhere else uses the bundled StripKit Icons font, which draws the same
+       private-use code points (regenerate with scripts/build-icon-font.py when adding a glyph). -->
+  <OnPlatform x:Key="DepthIcon" x:TypeArguments="FontFamily">
+    <OnPlatform.Default>
+      <FontFamily>avares://StripKit/Assets/Fonts#StripKit Icons</FontFamily>
+    </OnPlatform.Default>
+    <OnPlatform.Windows>
+      <FontFamily>Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+    </OnPlatform.Windows>
+  </OnPlatform>
 
   <!-- Radius + elevation tokens -->
   <CornerRadius x:Key="DepthRadiusSm">6</CornerRadius>

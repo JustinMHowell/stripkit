@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Headless;
+using Avalonia.Media;
 using StripKit;
 using StripKit.Tests;
 
@@ -14,5 +15,12 @@ public static class TestAppBuilder
 {
     public static AppBuilder BuildAvaloniaApp() =>
         AppBuilder.Configure<App>()
-            .UseHeadless(new AvaloniaHeadlessPlatformOptions());
+            .UseHeadless(new AvaloniaHeadlessPlatformOptions())
+            .AfterSetup(_ =>
+            {
+                // Off-Windows, DepthIcon is the bundled StripKit Icons font, and the headless font stub
+                // can't load embedded fonts by family name. Icons aren't rendered here, so use the default.
+                if (!OperatingSystem.IsWindows() && Application.Current is { } app)
+                    app.Resources["DepthIcon"] = FontFamily.Default;
+            });
 }
