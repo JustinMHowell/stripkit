@@ -10,9 +10,9 @@ public sealed class ClaudeProvider(HttpClient http) : HttpAssetGenerationProvide
     private const string Url = "https://api.anthropic.com/v1/messages";
 
     public override AiProvider Provider => AiProvider.Claude;
-    public override string DefaultModel => "claude-sonnet-4-6";
+    public override string DefaultModel => "claude-sonnet-5-5";
     public override IReadOnlyList<string> SuggestedModels =>
-        ["claude-sonnet-4-6", "claude-opus-4-8", "claude-haiku-4-5-20251001"];
+        ["claude-sonnet-5-5", "claude-opus-5-5", "claude-haiku-5-5"];
 
     public override async Task<string> CompleteAsync(string systemPrompt, string userPrompt, string apiKey, string model, CancellationToken ct)
     {
@@ -22,8 +22,9 @@ public sealed class ClaudeProvider(HttpClient http) : HttpAssetGenerationProvide
         request.Content = JsonBody(new
         {
             model,
-            max_tokens = 8192,
-            temperature = 0.9,
+            // No temperature: current Claude models reject non-default sampling parameters (400).
+            // Thinking is on by default and counts against max_tokens, so leave room for the SVG.
+            max_tokens = 16000,
             system = systemPrompt,
             messages = new[] { new { role = "user", content = userPrompt } },
         });
@@ -40,7 +41,7 @@ public sealed class ClaudeProvider(HttpClient http) : HttpAssetGenerationProvide
         request.Content = JsonBody(new
         {
             model,
-            max_tokens = 1024,
+            max_tokens = 4096,
             messages = new[]
             {
                 new
